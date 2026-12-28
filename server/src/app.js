@@ -5,6 +5,9 @@ import { CORS_ORIGIN } from "./envVariables.js";
 import helmet from "helmet"
 import { pool } from "./config/db.js";
 import { errorHandler } from "./middlewares/ErrorHandler.js";
+import AuthRouter from "./routes/Auth.routes.js"
+import GlocoseRouter from "./routes/Glocose.routes.js"
+import HealthRoutes from "./routes/health.routes.js"
 
 const app = express();
 app.use(cookieParser());
@@ -15,36 +18,9 @@ app.use(cors({
 }))
 app.use(express.json());
 
-app.get("/", (req, res) => {
-    res.status(200).json({
-        success: true,
-        message: "Sweety API Working!"
-    })
-})
-
-app.get("/api/health/db", async (req, res) => {
-    try {
-        const result = await pool.query(
-            "SELECT current_database(), current_user"
-        );
-
-        res.status(200).json({
-            success: true,
-            message: "Database connected successfully",
-            database: result.rows[0].current_database,
-            user: result.rows[0].current_user
-        });
-
-    } catch (error) {
-        console.error("Database error:", error);
-
-        res.status(500).json({
-            success: false,
-            message: "Database connection failed"
-        });
-    }
-});
-
+app.use("/api/v1/auth" ,AuthRouter);
+app.use("/api/v1/glucose" , GlocoseRouter);
+app.use("/api/v1/health", HealthRoutes);
 app.use(errorHandler);
 
 export {app};
