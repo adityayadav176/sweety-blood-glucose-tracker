@@ -1,4 +1,4 @@
-class ApiResponse {
+export class ApiResponse {
     constructor(statusCode, message = "Success", data = null) {
         this.statusCode = statusCode;
         this.message = message;

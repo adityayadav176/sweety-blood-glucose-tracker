@@ -4,6 +4,7 @@ import cors from "cors"
 import { CORS_ORIGIN } from "./envVariables.js";
 import helmet from "helmet"
 import { pool } from "./config/db.js";
+import { errorHandler } from "./middlewares/ErrorHandler.js";
 
 const app = express();
 app.use(cookieParser());
@@ -43,5 +44,7 @@ app.get("/api/health/db", async (req, res) => {
         });
     }
 });
+
+app.use(errorHandler);
 
 export {app};
