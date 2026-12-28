@@ -1,4 +1,4 @@
-import pg, { Pool } from "pg"
+import { Pool } from "pg"
 import { DB_HOST, DB_NAME, DB_PASSWORD, DB_PORT, DB_USER } from "../envVariables.js"
 
 export const pool = new Pool({
