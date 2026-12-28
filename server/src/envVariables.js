@@ -9,6 +9,7 @@ const ACCESS_TOKEN_SECRET = process.env.ACCESS_TOKEN_SECRET
 const REFRESH_TOKEN_SECRET =process.env.REFRESH_TOKEN_SECRET 
 const ACCESS_TOKEN_EXPIRY = process.env.ACCESS_TOKEN_EXPIRY
 const REFRESH_TOKEN_EXPIRY =process.env.REFRESH_TOKEN_EXPIRY 
+const NODE_ENV = process.env.NODE_ENV;
 
 export {
     ACCESS_TOKEN_SECRET,
@@ -22,4 +23,5 @@ export {
     DB_PASSWORD,
     DB_PORT,
     DB_USER,
+    NODE_ENV
 }
