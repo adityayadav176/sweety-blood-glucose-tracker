@@ -6,7 +6,7 @@ const systemHelth = (req, res) => {
     return res.status(200).json(
         new ApiResponse(200, "Sweety Api is working")
     )
-}
+};
 
 const dbHealth = AsyncHandler(async(req, res) => {
         const result = await pool.query(
@@ -20,7 +20,7 @@ const dbHealth = AsyncHandler(async(req, res) => {
         })
         )
     } 
-)
+);
 
 export {
     systemHelth,
