@@ -16,11 +16,3 @@ pool.on("connect", () => {
 pool.on("error", (err) => {
     console.log("Unexpected PostgresSQL error:", err);
 })
-
-console.log({
-    user: DB_USER,
-    host: DB_HOST,
-    database: DB_NAME,
-    port: DB_PORT,
-});
-
