@@ -1,6 +1,6 @@
 import "dotenv/config";
 import { app } from "./src/app.js";
-import { PORT } from "./src/envVaribles.js";
+import { PORT } from "./src/envVariables.js";
 
 const startServer = () => {
     try {
