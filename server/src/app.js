@@ -5,8 +5,8 @@ import { CORS_ORIGIN } from "./envVariables.js";
 import helmet from "helmet"
 import { pool } from "./config/db.js";
 import { errorHandler } from "./middlewares/ErrorHandler.js";
-import AuthRouter from "./routes/Auth.routes.js"
-import GlocoseRouter from "./routes/Glocose.routes.js"
+import AuthRouter from "./routes/user.routes.js"
+import GlocoseRouter from "./routes/glucose.routes.js"
 import HealthRoutes from "./routes/health.routes.js"
 
 const app = express();
