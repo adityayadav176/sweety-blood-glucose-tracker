@@ -60,8 +60,99 @@ const createReadings = AsyncHandler(async(req, res) => {
     }
 }); 
 
+const updateReadings = AsyncHandler(async(req, res) => {
+    const {glucose_value, reading_date, reading_slot} = req.body;
+    const {id} = req.params;
+    const userId = req.user.id;
+
+    if(!userId || !isUUID(id)) {
+        throw new ApiError(401, "Unauthorized Access Denied");
+    }
+
+    if(!id) {
+        throw new ApiError(400, "Missing or Invalid Reading Id");
+    }
+
+    if(glucose_value === undefined && reading_date === undefined && reading_slot === undefined) {
+        throw new ApiError(400, "Atleast One Field Are Required To be Changed");
+    }
+
+    const updateData = {};
+
+    if(reading_date !== undefined) {
+            const date = new Date(reading_date);
+
+            if(!/^\d{4}-\d{2}-\d{2}$/.test(reading_date) || Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== reading_date) {
+                throw new ApiError(400, "Invalid Reading Date");
+            }
+        
+            const dateCheck = await pool.query(
+                `SELECT $1::date > CURRENT_DATE AS is_future`,
+                [reading_date]
+            )
+
+            if(dateCheck.rows[0].is_future) {
+                throw new ApiError(400, "Date cannot be in the future");
+            }
+        updateData.reading_date = reading_date;
+    }
+
+    if(glucose_value !== undefined) {
+        const value = Number(glucose_value);
+
+        if(!Number.isInteger(value) || value < 40 || value > 600) {
+            throw new ApiError(400, "Value Must be between 40 to 600");
+        }
+        updateData.glucose_value = value;
+    }
+
+    if(reading_slot !== undefined) {
+        const allowedSlots = [
+        'morning',
+        'after-breakfast',
+        'after-lunch',
+        'after-dinner'
+        ]
+
+        if(!allowedSlots.includes(reading_slot)) {
+            throw new ApiError(400, "Slots are only morning, after-breakfast, after-lunch, after-dinnner");
+        }
+        updateData.reading_slot = reading_slot;
+    }
+
+    const fields = Object.keys(updateData);
+    const values = Object.values(updateData);
+
+    const setQuery = fields.map((field, index) => `${field} = $${index+1}`).join(", ");
+
+    values.push(id, userId);
+
+    try {
+        const result = await pool.query(
+            `UPDATE glucose_readings SET ${setQuery}, updated_at = CURRENT_TIMESTAMP WHERE id = $${values.length - 1} AND user_id = $${values.length} RETURNING *`,
+            values 
+        );
+
+        if(result.rows.length === 0) {
+            throw new ApiError(404, "Reading not found");
+        }
+
+        return res.status(200).json(
+            new ApiResponse(200, "Reading updated successfully", result.rows[0])
+        )
+    } catch (error) {
+        if(error.code === "23505") {
+            throw new ApiError(409, "A reading already exists for this date and slot");
+        }
+
+        throw error;
+    }
+});
+
+
 
 
 export {
-    createReadings
+    createReadings,
+    updateReadings
 }
