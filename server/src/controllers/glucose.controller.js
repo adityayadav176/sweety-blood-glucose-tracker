@@ -149,10 +149,38 @@ const updateReadings = AsyncHandler(async(req, res) => {
     }
 });
 
+const deleteReadings = AsyncHandler(async(req, res) => {
+    const {id} = req.params;
+    const userId = req.user.id;
+
+    if(!userId) {
+        throw new ApiError(401, "Unauthorized Access Denied");
+    }
+
+    if(!id || !isUUID(id)) {
+        throw new ApiError(400, "Missing or Invalid Reading Id");
+    }
+
+    const result = await pool.query(
+        `DELETE FROM glucose_readings WHERE id = $1 AND user_id = $2 RETURNING *`,
+        [id, userId]
+    )
+
+    if(result.rows.length === 0) {
+        throw new ApiError(404, "Reading Not Found");
+    }
+
+    return res.status(200).json(
+        new ApiResponse(200, "Reading Deleted Successfully", result.rows[0])
+    )
+});
+
+
 
 
 
 export {
     createReadings,
-    updateReadings
+    updateReadings,
+    deleteReadings
 }
