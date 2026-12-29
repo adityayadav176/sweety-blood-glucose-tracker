@@ -8,5 +8,4 @@ router.get("/daily", getUser, getDailyReport);
 router.get("/month-to-date", getUser, getMonthToDateReport);
 router.get("/monthly", getUser, getMonthlyReport);
 
-
 export default router;
