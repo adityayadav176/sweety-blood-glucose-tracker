@@ -11,12 +11,12 @@ const getMonthlyReport = AsyncHandler(async(req, res) => {
 
 });
 
-const getReportBy1stToSelectedDate = AsyncHandler(async(req, res) => {
+const getPreviousMonthReport = AsyncHandler(async(req, res) => {
     
 });
 
 export {
     getDailyReport,
-    getReportBy1stToSelectedDate,
-    getMonthlyReport
+    getMonthlyReport,
+    getPreviousMonthReport
 }
