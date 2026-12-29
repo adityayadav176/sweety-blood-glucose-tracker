@@ -57,6 +57,7 @@ const createReadings = AsyncHandler(async(req, res) => {
         if(error.code === "23505") {
             throw new ApiError(409, "A reading already exists for this date time slot.");
         }
+        throw error;
     }
 }); 
 
