@@ -15,7 +15,7 @@ const loginUser = AsyncHandler(async(req, res) => {
     }
 
     const user = await pool.query(
-        "SELECT id, email, password, role FROM users WHERE email = $1",
+        "SELECT id, name, email, password, role FROM users WHERE email = $1",
         [email.trim().toLowerCase()]
     );
 
@@ -43,7 +43,7 @@ const loginUser = AsyncHandler(async(req, res) => {
 
     const token_hash = crypto.createHash("sha256").update(refreshToken).digest("hex");
 
-    const result = await pool.query(
+    await pool.query(
         "INSERT INTO refresh_tokens (user_id, token_hash, expires_at) VALUES ($1, $2, NOW() + INTERVAL '30 days')",
         [user.rows[0].id, token_hash]
     )
@@ -76,6 +76,10 @@ const signupUser = AsyncHandler(async(req, res) => {
         throw new ApiError(400, "All Fields Are Required");
     }
 
+    if (password.length < 8) {
+        throw new ApiError(400, "Password must be at least 8 characters");
+    }
+
     const normalizedEmail = email.trim().toLowerCase();
 
     const existingUser = await pool.query(
@@ -106,15 +110,93 @@ const signupUser = AsyncHandler(async(req, res) => {
 });
 
 const logoutUser = AsyncHandler(async(req, res) => {
+    const userId = req.user?.id;
+    const refreshToken = req.cookies?.refreshToken;
 
+    if(!userId) {
+        throw new ApiError(401, "Unauthorized Access Denied");
+    }
+
+    if(refreshToken) {
+        const tokenHash = crypto.createHash("sha256").update(refreshToken).digest("hex")
+        await pool.query(
+            `DELETE FROM refresh_tokens WHERE user_id = $1 AND token_hash = $2`,
+            [userId, tokenHash]
+        )
+    }
+
+    res.clearCookie("accessToken", {
+        httpOnly: true,
+        secure: NODE_ENV === "production",
+        sameSite: "lax",
+    })
+
+    res.clearCookie("refreshToken", {
+        httpOnly: true,
+        secure: NODE_ENV === "production",
+        sameSite: "lax",
+    })
+
+    return res.status(200).json(
+        new ApiResponse(200, "User Logged Out Successfully", {})
+    )
 });
 
 const refreshAccessToken = AsyncHandler(async(req, res) => {
+    const refreshToken = req?.cookies?.refreshToken;
+
+    if(!refreshToken) {
+        throw new ApiError(401, "Unauthorized Access Denied");
+    }
+
+    let decoded;
+
+    try {
+        decoded = jwt.verify(refreshToken, REFRESH_TOKEN_SECRET);
+    } catch (error) {
+        throw new ApiError(401, "Invalid or expired refresh token");
+    }
+
+    const tokenHash = crypto.createHash("sha256").update(refreshToken).digest("hex");
+
+    const storedToken  = await pool.query(
+        "SELECT user_id FROM refresh_tokens WHERE user_id = $1 AND token_hash = $2 AND expires_at > NOW()",
+        [decoded.id, tokenHash]
+    )
+
+    if(storedToken.rows.length === 0 || String(storedToken.rows[0].user_id) !== String(decoded.id)) {
+        throw new ApiError(401, "Invalid refresh token")
+    }
+
+    const newAccessToken = jwt.sign(
+        {id: decoded.id},
+        ACCESS_TOKEN_SECRET,
+        {expiresIn: ACCESS_TOKEN_EXPIRY}
+    )
+
+    res.cookie("accessToken", newAccessToken, {
+        sameSite: "lax",
+        secure: NODE_ENV === "production",
+        maxAge: 15 * 60 * 1000,
+        httpOnly: true,
+    })
+
+    return res.status(200).json(
+        new ApiResponse(200, "Access token refreshed successfully")
+    )
 
 });
 
 const fetchUser = AsyncHandler(async(req, res) => {
+    const user = req?.user;
 
+    if(!user) {
+        throw new ApiError(401, "Unauthorized Access Denied");
+    }
+
+    return res.status(200).json(
+        new ApiResponse(200, "Fetching user successfully", user)
+    )
 });
 
 export {
