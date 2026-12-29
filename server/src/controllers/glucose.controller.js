@@ -66,11 +66,11 @@ const updateReadings = AsyncHandler(async(req, res) => {
     const {id} = req.params;
     const userId = req.user.id;
 
-    if(!userId || !isUUID(id)) {
+    if(!userId) {
         throw new ApiError(401, "Unauthorized Access Denied");
     }
 
-    if(!id) {
+    if(!id || !isUUID(id)) {
         throw new ApiError(400, "Missing or Invalid Reading Id");
     }
 
@@ -184,7 +184,7 @@ const getReadings = AsyncHandler(async(req, res) => {
     }
 
     const result = await pool.query(
-        `SELECT * FROM glucose_readings WHERE user_id = $1 ORDER BY reading_date DECS, created_at DESC`,
+        `SELECT * FROM glucose_readings WHERE user_id = $1 ORDER BY reading_date DESC, created_at DESC`,
         [userId]
     )
 
