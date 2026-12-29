@@ -175,12 +175,32 @@ const deleteReadings = AsyncHandler(async(req, res) => {
     )
 });
 
+const getReadings = AsyncHandler(async(req, res) => {
+    const userId = req.user.id;
 
+    if(!userId) {
+        throw new ApiError(401, "Unauthorized Access Denied");
+    }
 
+    const result = await pool.query(
+        `SELECT * FROM glucose_readings WHERE user_id = $1 ORDER BY reading_date DECS, created_at DESC`,
+        [userId]
+    )
 
+    if(result.rows.length === 0) {
+        return res.status(200).json(
+            new ApiResponse(200, "No Readings Found", [])
+        )
+    }
+
+    return res.status(200).json(
+        new ApiResponse(200, "Readings Fetched Successfully", result.rows)
+    )
+});
 
 export {
     createReadings,
     updateReadings,
-    deleteReadings
+    deleteReadings,
+    getReadings
 }
