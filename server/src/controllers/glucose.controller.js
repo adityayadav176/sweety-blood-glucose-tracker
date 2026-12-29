@@ -40,8 +40,13 @@ const createReadings = AsyncHandler(async(req, res) => {
         throw new ApiError(400, "Invalid reading Date");
     }
 
-    if(reading_date > new Date().toISOString().slice(0, 10)) {
-        throw new ApiError(400, "Future dates are not allowed");
+    const dateCheck = await pool.query(
+        `SELECT $1::date AS parsed_date, $1::date > CURRENT_DATE AS is_future`,
+        [reading_date]
+    )
+
+    if(!dateCheck.rows[0].parsed_date || dateCheck.rows[0].is_future) {
+        throw new ApiError(400, "Invalid or future reading date");
     }
 
     try {
