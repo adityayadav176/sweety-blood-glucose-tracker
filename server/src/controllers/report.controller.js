@@ -123,6 +123,56 @@ const getMonthToDateReport = AsyncHandler(async(req, res) => {
     if(!userId) {
         throw new ApiError(401, "Unauthorized Access Denied");
     }
+
+    const result = pool.query(
+        `SELECT MAX(glucose_value) AS highest
+    MIN(glucose_value) AS lowest
+    ROUND(AVG(glucose_value) AS average)
+    COUNT(*) AS total_readings
+    FROM glucose_readings
+    WHERE user_id = $1
+    AND reading_date >= DATE_TRUNC('month', $2::date)::date
+    AND reading_date <= $2::date
+    `
+    )
+
+    const report = result.rows[0];
+
+    if(Number(report.total_readings === 0)) {
+        return res.status(200).json(
+            new ApiResponse(200, "No glucose readings available for this timestamp", {
+                empty: true,
+                message: "No readings found for the timestamp"
+            })
+        )
+    }
+
+    const readings = await pool.query(
+        `SELECT glucose_value  AS reading
+        reading_slot AS slot
+        reading_date as date
+        FROM glucose_readings
+        WHERE user_id = $1
+        AND reading_date >= DATE_TRUNC('month', $2::date)::date
+        AND reading_date <= $2::date
+        ORDER BY reading_date ASC
+        CASE reading_slot
+        WHEN 'morning' THEN 1
+        WHEN 'after-breakfast' THEN 2
+        WHEN 'after-lunch' THEN 3, 
+        WHEN 'after-dinner' THEN 4
+        END` 
+    )
+
+    
+
+    return res.status(200).json(
+        new ApiResponse(200, "Readings Found Successfully", {
+            ...report,
+            readings: readings.rows,
+            empty: false
+        })
+    )
 });
 
 export {
