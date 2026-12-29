@@ -1,10 +1,10 @@
 import { Router } from "express";
-import { getDailyReport, getMonthlyReport, getReportBy1stToSelectedDate } from "../controllers/report.controller.js";
+import { getDailyReport, getMonthlyReport } from "../controllers/report.controller.js";
+import { getUser } from "../middlewares/getUser.middleware.js";
 
 const router = Router();
 
-router.get("/daily", getDailyReport);
-router.get("/monthly",getMonthlyReport);
-router.get("/selectedDate", getReportBy1stToSelectedDate);
+router.get("/daily",getUser, getDailyReport);
+router.get("/monthly", getUser, getMonthlyReport)
 
 export default router;

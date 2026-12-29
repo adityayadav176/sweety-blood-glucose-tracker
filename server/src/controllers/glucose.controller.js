@@ -189,7 +189,10 @@ const getReadings = AsyncHandler(async(req, res) => {
     }
 
     const result = await pool.query(
-        `SELECT * FROM glucose_readings WHERE user_id = $1 ORDER BY reading_date DESC, created_at DESC`,
+       `SELECT * FROM glucose_readings
+        WHERE user_id = $1
+        ORDER BY reading_date DESC,
+        created_at DESC`,
         [userId]
     )
 
