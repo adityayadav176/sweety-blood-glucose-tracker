@@ -30,7 +30,8 @@ export const ReadingProvider = ({children}) => {
             setReading(response.data.data);
             await getReadings();
         } catch (error) {
-            console.log(error.message)
+            console.log(error.message);
+            throw error;
         }
     }
 
