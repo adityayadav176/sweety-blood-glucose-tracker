@@ -85,8 +85,9 @@ npm install
 npm run dev
 ```
 
-### Frontend ENV
+ ```Frontend ENV
 VITE_API_URL="http://localhost:8000/api/v1"
+```
 
 ### Backend Setup
 
