@@ -1,8 +1,9 @@
 
 import React, { useEffect } from 'react'
 import { useNavigate } from 'react-router'
-import { ArrowUpToLine, ArrowDownToLine, Gauge, Hash } from 'lucide-react'
+import { ArrowUpToLine, ArrowDownToLine, Gauge, Hash, Plus, History } from 'lucide-react'
 import { useReading } from '../../Hooks/hook';
+import GlucoseChart from '../../component/GlucoseChart';
 
 function Home() {
   const navigate = useNavigate();
@@ -10,7 +11,7 @@ function Home() {
 
   useEffect(() => {
     getReadings();
-  }, []);
+  }, [getReadings]);
 
   const totalReadings = Readings.length;
   const values = Readings.map((item) => Number(item.glucose_value));
@@ -31,15 +32,37 @@ function Home() {
     return 'text-amber-800 bg-amber-100';
   }
 
+  const formatDate = (date) => {
+    return new Date(date).toLocaleDateString("en-GB", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric"
+    });
+  }
+
+  const formatTimeSlot = (slot) => {
+    const slots = {
+      morning: "Morning / Fasting",
+      "after-breakfast": "After Breakfast",
+      "after-lunch": "After Lunch",
+      "after-dinner": "After Dinner"
+    }
+    return slots[slot] || slot;
+  }
+
+  const recentReadings = [...Readings]
+    .sort((a, b) => new Date(b.reading_date) - new Date(a.reading_date))
+    .slice(0, 5);
+
   return (
-    <main className='w-full min-h-full flex flex-col overflow-y-auto'>
+    <main className='w-full min-h-full flex flex-col overflow-y-auto pb-5'>
         <header className='mb-3 shrink-0 flex justify-between items-center gap-3'>
             <div>
                 <h1 className='text-lg font-semibold text-[#1E293B]'>Dashboard</h1>
                 <p className='text-xs text-[#64748B] mt-1'>Track and monitor your glucose readings.</p>
             </div>
-            <button onClick={() => navigate("/add-reading")} className='h-8 px-4 bg-[#0E766E] hover:bg-[#115E59] text-white text-xs font-medium disabled:opacity-60'>
-                Add reading
+            <button onClick={() => navigate("/add-reading")} className='h-8 px-4 flex items-center gap-2 bg-[#0E766E] hover:bg-[#115E59] text-white text-xs font-medium'>
+                <Plus size={14}/> Add reading
             </button>
         </header>
 
@@ -97,6 +120,70 @@ function Home() {
                 <div className='mt-3 mb-3 text-2xl font-semibold text-[#1E293B]'>{totalReadings}</div>
                 <p className='text-xs text-[#64748B]'>Recorded measurements</p>
             </div>
+        </div>
+
+        <div className='grid grid-cols-1 xl:grid-cols-5 gap-4 mt-5'>
+            <div className='xl:col-span-3 min-w-0'>
+                <GlucoseChart/>
+            </div>
+
+            <div className='xl:col-span-2 bg-white border border-[#E2E8F0] p-4 shadow-sm'>
+                <div className='flex justify-between items-center mb-4'>
+                    <div>
+                        <h2 className='text-sm font-semibold text-[#1E293B]'>Recent readings</h2>
+                        <p className='text-xs text-[#64748B] mt-1'>Your latest measurements</p>
+                    </div>
+                    <button onClick={() => navigate("/history")} className='text-xs font-medium text-[#0E766E] hover:text-[#115E59] flex items-center gap-1'>
+                        <History size={14}/> View all
+                    </button>
+                </div>
+
+                {recentReadings.length === 0 ? (
+                    <div className='h-[200px] flex flex-col items-center justify-center text-center'>
+                        <p className='text-xs text-[#64748B]'>No readings recorded yet.</p>
+                        <button onClick={() => navigate("/add-reading")} className='mt-3 text-xs font-medium text-[#0E766E]'>Add your first reading</button>
+                    </div>
+                ) : (
+                    <div className='overflow-x-auto'>
+                        <table className='w-full text-left'>
+                            <thead>
+                                <tr className='border-b border-[#E2E8F0]'>
+                                    <th className='py-2 text-[11px] font-medium text-[#64748B]'>Date</th>
+                                    <th className='py-2 text-[11px] font-medium text-[#64748B]'>Time slot</th>
+                                    <th className='py-2 text-[11px] font-medium text-[#64748B]'>Value</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {recentReadings.map((item) => (
+                                    <tr key={item.id} className='border-b border-[#F1F5F9] last:border-0'>
+                                        <td className='py-3 text-xs text-[#334155] whitespace-nowrap'>{formatDate(item.reading_date)}</td>
+                                        <td className='py-3 text-xs text-[#334155]'>{formatTimeSlot(item.reading_slot)}</td>
+                                        <td className='py-3 text-xs font-semibold text-[#1E293B] whitespace-nowrap'>{item.glucose_value} mg/dL</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                )}
+            </div>
+        </div>
+
+        <div className='grid grid-cols-1 sm:grid-cols-2 gap-4 mt-5'>
+            <button onClick={() => navigate("/add-reading")} className='bg-white border border-[#E2E8F0] p-4 shadow-sm text-left hover:border-[#0E766E]'>
+                <div className='flex items-center gap-2 text-[#0E766E]'>
+                    <Plus size={17}/>
+                    <h3 className='text-sm font-semibold text-[#1E293B]'>Record a new reading</h3>
+                </div>
+                <p className='text-xs text-[#64748B] mt-2'>Add your latest glucose measurement.</p>
+            </button>
+
+            <button onClick={() => navigate("/reports")} className='bg-white border border-[#E2E8F0] p-4 shadow-sm text-left hover:border-[#0E766E]'>
+                <div className='flex items-center gap-2 text-[#0E766E]'>
+                    <History size={17}/>
+                    <h3 className='text-sm font-semibold text-[#1E293B]'>View reports</h3>
+                </div>
+                <p className='text-xs text-[#64748B] mt-2'>Review your glucose reports and trends.</p>
+            </button>
         </div>
     </main>
   )
