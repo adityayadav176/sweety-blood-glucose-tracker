@@ -1,9 +1,14 @@
 import React from 'react'
 import Login from './pages/Login'
+import {Routes, Route} from "react-router"
+import Signup from './pages/Signup'
 
 function App() {
   return (
-    <Login/>
+    <Routes>
+      <Route path='/login' element={<Login/>}/>
+      <Route path='/signup' element={<Signup/>}/>
+    </Routes>
   )
 }
 

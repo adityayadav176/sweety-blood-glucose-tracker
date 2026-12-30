@@ -72,7 +72,7 @@ const loginUser = AsyncHandler(async(req, res) => {
 const signupUser = AsyncHandler(async(req, res) => {
     const {name, email, password, role} = req.body;
 
-    if(!name || !email || !password || !role) {
+    if(!name || !email || !password) {
         throw new ApiError(400, "All Fields Are Required");
     }
 

@@ -1,11 +1,11 @@
 import React, { useState } from 'react'
 import {Mail, Lock, LockOpen, Loader} from "lucide-react";
-import {NavLink, useNavigate} from "react-router"
+import {NavLink} from "react-router"
 
 function LoginForm() {
   const [IsPasswordVisible, setIsPasswordVisible] = useState(false);
   const [Error, setError] = useState("")
-  const [Loading, setLoading] = useState(true)
+  const [Loading, setLoading] = useState(false)
   const [Email, setEmail] = useState("")
   const [Password, setPassword] = useState("");
 
@@ -20,16 +20,16 @@ function LoginForm() {
     return;
   }
 
-  if (Password.length < 8) {
-    setError("Password must be at least 8 characters");
-    return;
+  if(!Password.trim()) {
+    setError("Password is required");
   }
 
   setLoading(true);
 
   try {
     // Call login API here
-
+    setEmail("");
+    setPassword("");
   } catch (error) {
     setError("Invalid email or password.");
   } finally {
@@ -37,7 +37,7 @@ function LoginForm() {
   }
 };
   return (
-    <form className='border border-[#b7c1cf] min-h-full p-5 shadow shadow-slate-200 bg-[#FFFFFF]'>
+    <form onSubmit={handleClick} className='border border-[#b7c1cf] min-h-fit p-5 shadow shadow-slate-200 bg-[#FFFFFF]'>
               
               <div className='mb-5'>
                 <h1 className='font-medium text-xl'>Log in to Sweety</h1>
@@ -64,11 +64,11 @@ function LoginForm() {
                 
                 </div>
                 {Error && <p className="text-sm text-red-600 flex items-center pb-2" role="alert">
-  Invalid email or password.
+  {Error}
 </p>}
-                <button type="submit" onClick={() => handleClick()} className={`${Error ? "" : "mt-5"} p-2 bg-[#0E766C] w-full flex gap-2 items-center justify-center h-10 text-white cursor-pointer hover:bg-[#086f65]`}>
+                <button type="submit" className={`${Error ? "" : "mt-5"} p-2 bg-[#0E766C] w-full flex gap-2 items-center justify-center h-10 text-white cursor-pointer hover:bg-[#086f65]`}>
                   {Loading && <Loader size={18} className=' animate-spin'/>}
-                  <span>Continue with email</span>
+                  <span>{Loading ? "Loggin in..." : "Continue with email"}</span>
                 </button>
                 <div className='flex gap-2 items-center m-6'>
                   <Lock  size={15} className='text-[#334155] shrink-0'/>
@@ -76,9 +76,9 @@ function LoginForm() {
                 </div>
               </div>
               <div className='border-t flex items-center justify-center pt-8 gap-1 text-sm text-[#334155]'>
-                New to Sweety? <a className="text-[#0E766C] font-medium" href="/signup"> Create an account</a>
+                New to Sweety? <NavLink className="text-[#0E766C] font-medium" to="/signup"> Create an account</NavLink>
               </div>
-            </form>
+    </form>
   )
 }
 
