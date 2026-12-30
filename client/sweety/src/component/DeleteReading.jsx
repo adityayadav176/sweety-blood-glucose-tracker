@@ -1,10 +1,12 @@
 import React from 'react'
 
-function DeleteReading() {
+function DeleteReading(id) {
   return (
-    <div>
-      delete reading
-    </div>
+    <main className='flex items-center justify-center'>
+      <div className=''>
+            
+      </div>
+    </main>
   )
 }
 

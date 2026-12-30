@@ -10,11 +10,13 @@ import ReadingHistory from '../pages/ReadingHistory';
 import AddReading from '../component/AddReading';
 import Settings from '../pages/Settings';
 import Home from '../component/layout/Home';
+import DeleteReading from '../component/DeleteReading';
 
 function AppRoute() {
     return (
         <Routes>
             <Route path='/login' element={<Login />} />
+            <Route path='/delete' element={<DeleteReading />} />
             <Route path='/signup' element={<Signup />} />
 
             <Route element={<ProtectedRoute />}>
