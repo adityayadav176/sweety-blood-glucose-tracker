@@ -7,9 +7,7 @@ function Report() {
     const [activeTab, setActiveTab] = useState("Daily");
     const [ReportDate, setReportDate] = useState(new Date().toLocaleDateString('en-CA'));
     const [IsLoading, setIsLoading] = useState(false);
-
     const {MonthToDateReport, MonthlyReports, DailyReports, getDailyReportFn, monthlyReportsFn, MonthToDateReportsFn} = useReport();
-
     const todayDate = new Date().toLocaleDateString('en-CA');
 
     const TimeSlotLabels = {
@@ -18,13 +16,11 @@ function Report() {
         "after-lunch": "After Lunch",
         "after-dinner": "After Dinner"
     };
-
     const getGlucoseStatus = (value) => {
         if (value < 70) return "Low";
         if (value <= 180) return "Normal";
         return "High";
     };
-
     const formatDate = (date) => {
         if (!date) return '-';
 
@@ -34,7 +30,6 @@ function Report() {
             year: 'numeric'
         });
     };
-
     const getPreviousMonth = () => {
         const date = new Date();
         date.setDate(1);
@@ -45,14 +40,12 @@ function Report() {
             year: 'numeric'
         });
     };
-
     const getCurrentMonth = () => {
         return new Date(ReportDate).toLocaleDateString('en-US', {
             month: 'long',
             year: 'numeric'
         });
     };
-
     const getReportData = () => {
         if (activeTab === "Daily") return DailyReports || {};
         if (activeTab === "Month to date") return MonthToDateReport || {};
@@ -60,27 +53,11 @@ function Report() {
     };
 
     const ReportData = getReportData();
-
-    const highest = Number(
-        ReportData?.highest ?? ReportData?.highest_reading ?? 0
-    );
-
-    const lowest = Number(
-        ReportData?.lowest ?? ReportData?.lowest_reading ?? 0
-    );
-
-    const average = Number(
-        ReportData?.average ?? ReportData?.monthly_average ?? 0
-    );
-
-    const totalReadings = Number(
-        ReportData?.total_readings ?? 0
-    );
-
-    const Readings = Array.isArray(ReportData?.readings)
-        ? ReportData.readings
-        : [];
-
+    const highest = Number(ReportData?.highest ?? 0);
+    const lowest = Number(ReportData?.lowest ?? 0);
+    const average = Number(ReportData?.average ?? 0);
+    const totalReadings = Number(ReportData?.total_readings ?? 0);
+    const Readings = Array.isArray(ReportData?.readings) ? ReportData.readings : [];
     const isEmpty = ReportData?.empty === true || totalReadings === 0;
 
     const getReportTitle = () => {
@@ -88,13 +65,11 @@ function Report() {
         if (activeTab === "Month to date") return "Month to Date Report";
         return "Previous Month Report";
     };
-
     const getReportSubtitle = () => {
         if (activeTab === "Daily") return formatDate(ReportDate);
         if (activeTab === "Month to date") return `1 ${getCurrentMonth()} – ${formatDate(ReportDate)}`;
         return getPreviousMonth();
     };
-
     const fetchReport = async () => {
         try {
             setIsLoading(true);
@@ -126,16 +101,7 @@ function Report() {
 
             <div className='flex gap-1 w-full md:w-[35vw] p-1 bg-white border border-[#E2E8F0] shadow-sm'>
                 {tabs.map((tab) => (
-                    <button
-                        type='button'
-                        key={tab}
-                        onClick={() => setActiveTab(tab)}
-                        className={`flex-1 h-8 px-3 text-xs font-medium transition-colors ${
-                            activeTab === tab
-                                ? 'bg-[#0E766E] text-white'
-                                : 'text-[#64748B] hover:bg-[#F8FAFC] hover:text-[#1E293B]'
-                        }`}
-                    >
+                    <button type='button' key={tab} onClick={() => setActiveTab(tab)} className={`flex-1 h-8 px-3 text-xs font-medium transition-colors ${activeTab === tab ? 'bg-[#0E766E] text-white' : 'text-[#64748B] hover:bg-[#F8FAFC] hover:text-[#1E293B]'}`}>
                         {tab}
                     </button>
                 ))}
@@ -150,13 +116,7 @@ function Report() {
                 {activeTab !== "Previous month" && (
                     <div className='flex items-center gap-3'>
                         <label className='text-xs font-medium text-[#334155]'>Report date</label>
-                        <input
-                            type='date'
-                            value={ReportDate}
-                            max={todayDate}
-                            onChange={(e) => setReportDate(e.target.value)}
-                            className='h-9 px-3 border border-[#E2E8F0] text-xs text-[#334155] bg-white outline-none focus:border-[#0E766E]'
-                        />
+                        <input type='date' value={ReportDate} max={todayDate} onChange={(e) => setReportDate(e.target.value)} className='h-9 px-3 border border-[#E2E8F0] text-xs text-[#334155] bg-white outline-none focus:border-[#0E766E]'/>
                     </div>
                 )}
             </div>
@@ -262,34 +222,19 @@ function Report() {
                                             const value = Number(item.reading ?? item.glucose_value);
                                             const status = getGlucoseStatus(value);
 
-                                            return (
-                                                <tr key={item.id || index} className='transition-colors hover:bg-[#F8FAFC]'>
-                                                    <td className='whitespace-nowrap px-4 py-3 text-[#334155]'>
-                                                        {formatDate(item.reading_date || item.date || ReportDate)}
-                                                    </td>
-                                                    <td className='whitespace-nowrap px-4 py-3 text-[#334155]'>
-                                                        {TimeSlotLabels[item.slot || item.reading_slot] || item.slot || item.reading_slot || '-'}
-                                                    </td>
-                                                    <td className='whitespace-nowrap px-4 py-3 text-right'>
-                                                        <span className='font-semibold text-[#1E293B]'>{value}</span>
-                                                        <span className='ml-1 text-[11px] text-[#64748B]'>mg/dL</span>
-                                                    </td>
-                                                    <td className='whitespace-nowrap px-4 py-3'>
-                                                        <span className={`inline-flex items-center gap-1.5 px-2 py-1 text-[11px] font-medium ${
-                                                            status === "Low"
-                                                                ? 'bg-red-100 text-red-700'
-                                                                : status === "Normal"
-                                                                ? 'bg-emerald-100 text-emerald-700'
-                                                                : 'bg-amber-100 text-amber-800'
-                                                        }`}>
-                                                            <span className='h-1.5 w-1.5 rounded-full bg-current'/>
-                                                            {status}
-                                                        </span>
-                                                    </td>
-                                                </tr>
-                                            );
-                                        })}
-                                    </tbody>
+                        return (
+                                <tr key={item.id || index} className='transition-colors hover:bg-[#F8FAFC]'>
+                                <td className='whitespace-nowrap px-4 py-3 text-[#334155]'>
+                                    {formatDate(item.reading_date || item.date || ReportDate)}
+                                </td>
+                                <td className='whitespace-nowrap px-4 py-3 text-[#334155]'>
+                                    {TimeSlotLabels[item.slot || item.reading_slot] || item.slot || item.reading_slot || '-'}
+                                </td>
+                                <td className='whitespace-nowrap px-4 py-3 text-right'>
+                                    <span className='font-semibold text-[#1E293B]'>{value}</span>
+                                    <span className='ml-1 text-[11px] text-[#64748B]'>mg/dL</span>
+                                </td>
+                                <td className='whitespace-nowrap px-4 py-3'><span className={`inline-flex items-center gap-1.5 px-2 py-1 text-[11px] font-medium ${status === "Low" ? 'bg-red-100 text-red-700' : status === "Normal" ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}`}> <span className='h-1.5 w-1.5 rounded-full bg-current'/> {status}</span></td></tr>)})}</tbody>
                                 </table>
                             </div>
                         ) : (
