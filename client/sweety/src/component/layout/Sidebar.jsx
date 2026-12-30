@@ -10,18 +10,21 @@ import {
   Settings,
   LogOut
 } from 'lucide-react'
+import { useLocation, useNavigate } from 'react-router'
 
 function Sidebar({isCollapsed, isMobileOpen, onClose}) {
+  const location = useLocation();
+  const navigate = useNavigate();
   const menuItems = [
-    { name: 'Dashboard', icon: LayoutDashboard },
-    { name: 'Add Reading', icon: SquarePlus },
-    { name: 'Reading History', icon: ClipboardList },
-    { name: 'Reports', icon: ChartNoAxesColumn }
+    {path: '/', name: 'Dashboard', icon: LayoutDashboard },
+    {path: '/add-reading', name: 'Add Reading', icon: SquarePlus },
+    {path: '/history', name: 'Reading History', icon: ClipboardList },
+    {path: '/reports', name: 'Reports', icon: ChartNoAxesColumn }
   ]
 
   const accountItems = [
-    { name: 'Profile', icon: UserRound },
-    { name: 'Settings', icon: Settings }
+    {path: '/profile', name: 'Profile', icon: UserRound },
+    {path: '/settings', name: 'Settings', icon: Settings }
   ]
 
   return (
@@ -58,7 +61,7 @@ function Sidebar({isCollapsed, isMobileOpen, onClose}) {
               const Icon = item.icon
 
               return (
-                <button key={index} title={isCollapsed ? item.name : ''} onClick={onClose} className={`flex items-center rounded-md text-sm transition-colors ${isCollapsed ? 'md:justify-center md:px-0' : 'gap-3 px-3'} px-3 py-2.5 ${index === 0 ? 'bg-[#334155] text-white font-semibold' : 'text-[#CBD5E1] hover:bg-[#334155] hover:text-white'}`}>
+                <button onClick={() => {navigate(item.path); onClose()}} key={index} title={isCollapsed ? item.name : ''} className={`flex items-center rounded-md text-sm transition-colors ${isCollapsed ? 'md:justify-center md:px-0' : 'gap-3 px-3'} px-3 py-2.5 ${location.pathname === item.path ? 'bg-[#334155] text-white font-semibold' : 'text-[#CBD5E1] hover:bg-[#334155] hover:text-white'}`}>
                   <Icon size={19} className='shrink-0'/>
                   <span className={isCollapsed ? 'md:hidden' : ''}>{item.name}</span>
                 </button>
@@ -77,7 +80,7 @@ function Sidebar({isCollapsed, isMobileOpen, onClose}) {
               const Icon = item.icon
 
               return (
-                <button key={index} title={isCollapsed ? item.name : ''} onClick={onClose} className={`flex items-center rounded-md text-[#CBD5E1] hover:bg-[#334155] hover:text-white text-sm transition-colors ${isCollapsed ? 'md:justify-center md:px-0' : 'gap-3 px-3'} px-3 py-2.5`}>
+                <button onClick={() => {navigate(item.path); onClose()}} key={index} title={isCollapsed ? item.name : ''} className={`flex items-center rounded-md text-sm transition-colors ${isCollapsed ? 'md:justify-center md:px-0' : 'gap-3 px-3'} px-3 py-2.5 ${location.pathname === item.path ? 'bg-[#334155] text-white font-semibold' : 'text-[#CBD5E1] hover:bg-[#334155] hover:text-white'}`}>
                   <Icon size={19} className='shrink-0'/>
                   <span className={isCollapsed ? 'md:hidden' : ''}>{item.name}</span>
                 </button>
@@ -88,7 +91,7 @@ function Sidebar({isCollapsed, isMobileOpen, onClose}) {
         </div>
 
         <div className='border-t border-[#334155] p-2 shrink-0'>
-          <button onClick={onClose} title={isCollapsed ? 'Log out' : ''} className={`w-full flex items-center rounded-md text-[#CBD5E1] hover:bg-[#334155] hover:text-white text-sm transition-colors ${isCollapsed ? 'md:justify-center md:px-0' : 'gap-3 px-3'} px-3 py-2.5`}>
+          <button onClick={onClose} title={isCollapsed ? 'Log out' : ''} className={`w-full flex items-center rounded-md text-[#CBD5E1]  hover:bg-[#334155] hover:text-white text-sm transition-colors ${isCollapsed ? 'md:justify-center md:px-0' : 'gap-3 px-3'} px-3 py-2.5`}>
             <LogOut size={19} className='shrink-0'/>
             <span className={isCollapsed ? 'md:hidden' : ''}>Log out</span>
           </button>
