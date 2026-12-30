@@ -6,8 +6,10 @@ import { BrowserRouter } from 'react-router'
 import { AuthProvider } from './context/AuthContext.jsx'
 import { ReadingProvider } from './context/ReadingContext.jsx'
 import { ReportProvider } from './context/ReportContext.jsx'
+import { TitleProvider } from './context/TitleContext.jsx'
 createRoot(document.getElementById('root')).render(
   <BrowserRouter>
+  <TitleProvider>
   <AuthProvider>
     <ReportProvider>
     <ReadingProvider>
@@ -15,5 +17,6 @@ createRoot(document.getElementById('root')).render(
     </ReadingProvider>
     </ReportProvider>
   </AuthProvider>
+  </TitleProvider>
   </BrowserRouter>
 )
