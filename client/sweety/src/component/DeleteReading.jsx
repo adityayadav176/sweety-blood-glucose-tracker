@@ -1,11 +1,18 @@
 
-import React from 'react'
+import React, { useState } from 'react'
 import { useReading } from '../Hooks/hook';
 
 export default function DeleteReading({item, onClose}) {
   const {deleteReading} = useReading();
-  const handleClick = () => {
-    
+  const [Loading, setLoading] = useState(false);
+  const handleClick = async() => {
+    try {
+      setLoading(true);
+      await deleteReading(item.id);
+    } finally {
+        setLoading(false);
+    }
+    alert("Reading Deleted Successfully");
     onClose();
   }
 
@@ -69,7 +76,7 @@ export default function DeleteReading({item, onClose}) {
             onClick={handleClick}
             className="h-8 bg-red-600 px-4 text-xs font-medium text-white hover:bg-red-700"
           >
-            Delete reading
+            {!Loading ? "Delete reading" : "Deleting..."}
           </button>
         </div>
       </div>
