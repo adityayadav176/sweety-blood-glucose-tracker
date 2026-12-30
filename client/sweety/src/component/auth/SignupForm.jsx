@@ -1,14 +1,18 @@
 import React, { useState } from 'react'
 import {Mail, Lock, LockOpen, Loader, User} from "lucide-react";
-import {NavLink} from "react-router"
+import {NavLink, useNavigate} from "react-router"
+import { useAuth } from '../../Hooks/hook';
 
 function SignupForm() {
+  const navigate = useNavigate();
+  const {CreateAccount} = useAuth();
       const [IsPasswordVisible, setIsPasswordVisible] = useState(false);
       const [Error, setError] = useState("")
-      const [Loading, setLoading] = useState(true)
+      const [Loading, setLoading] = useState(false);
       const [Email, setEmail] = useState("")
       const [Password, setPassword] = useState("");
       const [Name, setName] = useState("");
+      const [Role, setRole] = useState("user")
     
       // const navigate = useNavigate();
       const handleClick = async (e) => {
@@ -41,10 +45,11 @@ function SignupForm() {
       setLoading(true);
     
       try {
-        // Call login API here
+        CreateAccount({name: Name, email: Email, password: Password, role: Role});
         setEmail("");
         setPassword("");
         setName("");
+        useNavigate("/login");
     
       } catch (error) {
         setError("Signup Failed");

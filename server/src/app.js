@@ -3,18 +3,18 @@ import cookieParser from "cookie-parser";
 import cors from "cors"
 import { CORS_ORIGIN } from "./envVariables.js";
 import helmet from "helmet"
-import { pool } from "./config/db.js";
 import { errorHandler } from "./middlewares/ErrorHandler.js";
 import AuthRouter from "./routes/user.routes.js"
 import GlocoseRouter from "./routes/glucose.routes.js"
 import HealthRoutes from "./routes/health.routes.js"
 import ReportRoutes from "./routes/report.routes.js"
 
+const allowedOrigins = JSON.parse(CORS_ORIGIN);
 const app = express();
 app.use(cookieParser());
 app.use(helmet());
 app.use(cors({
-    origin: CORS_ORIGIN,
+    origin: allowedOrigins,
     credentials: true,
 }))
 app.use(express.json());
