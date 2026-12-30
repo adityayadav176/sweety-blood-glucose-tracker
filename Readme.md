@@ -95,7 +95,7 @@ cd server
 npm install
 ```
 
-### Backend ENV
+``` Backend ENV
 PORT=8000
 CORS_ORIGIN=["http://localhost:5173", "http://localhost:5174"]
 DB_NAME="sweety_db"
@@ -108,6 +108,7 @@ REFRESH_TOKEN_SECRET=your_refresh_token
 ACCESS_TOKEN_EXPIRY=15m
 REFRESH_TOKEN_EXPIRY=30d
 NODE_ENV="development"
+```
 
 ## Design Credits
 
