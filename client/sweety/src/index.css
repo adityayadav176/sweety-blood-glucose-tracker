@@ -8,3 +8,8 @@
 *::-webkit-scrollbar {
   display: none;
 }
+
+button,
+button svg {
+    cursor: pointer;
+}

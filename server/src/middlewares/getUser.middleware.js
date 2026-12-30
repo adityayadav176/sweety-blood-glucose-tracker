@@ -26,7 +26,7 @@ export const getUser = AsyncHandler(async(req, res, next) => {
     }
 
     const user = await pool.query(
-        "SELECT id, name, email, role FROM users WHERE id = $1",
+        "SELECT id, name, email, role, created_at FROM users WHERE id = $1",
         [userId]
     );
 

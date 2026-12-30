@@ -129,7 +129,7 @@ useEffect(() => {
 )}
 
 {OpenUpdateModal && (
-  <UpdateReading item={SelectedReading}/>
+  <UpdateReading item={SelectedReading} onClose={() => {setOpenUpdateModal(false); setSelectedReading(null)}}/>
 )}
     </main>
     </>

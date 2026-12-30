@@ -15,7 +15,7 @@ const loginUser = AsyncHandler(async(req, res) => {
     }
 
     const user = await pool.query(
-        "SELECT id, name, email, password, role FROM users WHERE email = $1",
+        "SELECT id, name, email, password, role, created_at FROM users WHERE email = $1",
         [email.trim().toLowerCase()]
     );
 

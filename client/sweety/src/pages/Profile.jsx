@@ -6,7 +6,8 @@ function Profile() {
   const {Readings, getReadings} = useReading();
   useEffect(() => {
     getReadings();
-  });
+  }, []);
+  console.log(user);
   return (
     <div className="space-y-5 font-sans text-[#0f172a] antialiased">
   <div>
