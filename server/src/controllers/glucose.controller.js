@@ -2,7 +2,8 @@ import { pool } from "../config/db.js";
 import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { AsyncHandler } from "../utils/AsyncHandler.js";
-import { validate as isUUID } from "uuid";
+
+const isUUID = (value) => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 
 const createReadings = AsyncHandler(async(req, res) => {
     const {glucose_value, reading_date, reading_slot} = req.body;
@@ -36,7 +37,7 @@ const createReadings = AsyncHandler(async(req, res) => {
 
     const date = new Date(reading_date);
 
-    if(!/^\d{4}-\d{2}-\d{2}$/.test(reading_date) || Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) != reading_date) {
+    if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(reading_date) || Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) != reading_date) {
         throw new ApiError(400, "Invalid reading Date");
     }
 
@@ -88,7 +89,7 @@ const updateReadings = AsyncHandler(async(req, res) => {
     if(reading_date !== undefined) {
             const date = new Date(reading_date);
 
-            if(!/^\d{4}-\d{2}-\d{2}$/.test(reading_date) || Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== reading_date) {
+            if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(reading_date) || Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== reading_date) {
                 throw new ApiError(400, "Invalid Reading Date");
             }
         
