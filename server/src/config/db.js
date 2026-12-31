@@ -10,15 +10,9 @@ export const pool = new Pool({
 })
 
 pool.on("connect", () => {
-    console.log("PostgresSQL connected successfully");
+    console.log("PostgresSQL connected successfully")
 })
 
 pool.on("error", (err) => {
-    console.log("Unexpected PostgresSQL error:", err);
+    console.log("Unexpected PostgresSQL error:", err)
 })
-
-console.log({user: DB_USER,
-    host: DB_HOST,
-    database: DB_NAME,
-    password: DB_PASSWORD,
-    port: DB_PORT})
